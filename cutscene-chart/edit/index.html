@@ -219,7 +219,6 @@ $("#applyAll").onclick = () => {
 $("#reset").onclick = () => { M = model(S.overrides); dirty = false; $("#save").disabled = true; status("저장된 상태로 되돌렸습니다."); render(); };
 $("#save").onclick = async () => {
   const ov = toOverrides();
-  $("#save").disabled = true; status("저장하고 빌드하는 중…");
   const by = $("#who").value.trim(), pw = $("#pw").value;
   if (!by || !pw) { status("이름과 편집 비밀번호를 적어 주세요.", true); return; }
   localStorage.setItem("cutscene-editor-who", by); sessionStorage.setItem("cutscene-editor-pw", pw);
