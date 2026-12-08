@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>컷씬 차트 편집기</title>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c3038; --text:#e6e8eb; --mute:#8b919b; --acc:#f28c28; --ok:#5cb85c; --warn:#e0a526; --bad:#d9534f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { font-size: 16px; margin: 0 12px 0 0; }
+  #info { color: var(--mute); font-size: 12px; margin-right: auto; }
+  button, select, input[type=search], input[type=text], input[type=password] { font: inherit; color: var(--text); background: #262a31; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--mute); }
+  button.on { background: var(--acc); border-color: var(--acc); color: #111; font-weight: 700; }
+  button.pri { background: var(--acc); border-color: var(--acc); color: #111; font-weight: 700; }
+  button.pri:disabled { opacity: .45; cursor: default; }
+  button.sm { padding: 1px 7px; font-size: 12px; }
+  a { color: #8ab4f8; }
+  #status { font-size: 12px; color: var(--mute); min-width: 120px; }
+  #status.err { color: var(--bad); }
+  main { padding: 8px 20px 40px; }
+  .grp { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .gh { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); }
+  .gh h2 { font-size: 15px; margin: 0; }
+  .gh .cnt { color: var(--mute); font-size: 12px; margin-right: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  tr.off td { opacity: .4; }
+  tr.moved td:first-child { box-shadow: inset 3px 0 var(--acc); }
+  tr.drop td { border-top: 2px solid var(--acc); }
+  td.h { width: 22px; cursor: grab; color: var(--mute); text-align: center; }
+  td.chk { width: 52px; white-space: nowrap; font-size: 12px; }
+  td.mv { width: 64px; white-space: nowrap; }
+  .t b { font-weight: 600; }
+  .sub { color: var(--mute); font-size: 12px; }
+  .st { font-size: 12px; white-space: nowrap; }
+  .st span { display: inline-block; margin-right: 6px; }
+  .st .y { color: var(--ok); } .st .p { color: var(--warn); } .st .n { color: var(--mute); }
+  .zone { font-size: 12px; white-space: nowrap; }
+  .diff { color: var(--warn); font-weight: 700; }
+  .nodb { color: var(--bad); font-size: 12px; }
+  td.sel { width: 150px; }
+  .empty { padding: 10px 12px; color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); }
+  .dbonly { margin-top: 28px; }
+  .dbonly h2 { font-size: 15px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>컷씬 차트 편집기</h1>
+  <span id="info"></span>
+  <button data-b="alpha">알파</button><button data-b="beta">베타</button>
+  <input type="search" id="q" placeholder="제목·시퀀스·id 찾기">
+  <label class="sub"><input type="checkbox" id="onlyDiff"> DB 구역과 다른 것만</label>
+  <button id="applyAll" title="DB 구역 값이 있고 지금 구역과 다른 문서를 모두 DB 구역으로 옮깁니다">DB 구역 모두 적용</button>
+  <button id="reset">저장 전으로 되돌리기</button>
+  <button id="save" class="pri" disabled>저장</button>
+  <input type="text" id="who" placeholder="이름" size="7" autocomplete="name">
+  <input type="password" id="pw" placeholder="편집 비밀번호" size="12" autocomplete="current-password">
+  <a href="../" target="_blank" rel="noopener">차트 보기</a>
+  <span id="status"></span>
+</header>
+<main id="main"></main>
+<script id="state" type="application/json">{"workerUrl":"https://orv-cutscene-edit.offbeat-696.workers.dev","crawledAt":"2026-12-08 12:26","groups":{"alpha":["오프닝","금호역","기찻길~어둠자락","금호동","금호역 복귀"],"beta":["금호역","충무로","환영감옥","대한극장","기타"]},"cuts":[{"id":"266895361","build":"alpha","group":"오프닝","kind":"컷씬","title":"금호동 오프닝 (정희원 구출)","ls":"LS_CSEv_GHDt_Arrival_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/266895361","st":{"pre":"","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"금호동 오프닝 정희원 구출","dbSeq":"LS_CSEv_GHDt_Arrival_master","row":37},"dbZone":""},{"id":"285933622","build":"alpha","group":"금호역","kind":"강화 다이얼로그","title":"금호역 셔터를 여는 과정 인터렉티브 다이얼로그","ls":"LS_DNEv_OG01_GHSt_005_001_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285933622","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"금호역 셔터를 여는 과정 인터렉티브 다이얼로그","dbSeq":"LS_DNEv_OG01_GHSt_005_001_Master","row":1},"dbZone":""},{"id":"266698820","build":"alpha","group":"금호역","kind":"컷씬","title":"방철수 등장","ls":"LS_CSEv_OG01_GHSt_Appearance_BCS_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/266698820","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김웅빈","dbTitle":"방철수 등장","dbSeq":"LS_CSEv_OG01_GHSt_Appearance_BCS_Master","row":2},"dbZone":""},{"id":"266862627","build":"alpha","group":"금호역","kind":"컷씬","title":"방철수 전투 준비","ls":"LS_CSEv_OG01_GHSt_BattleReady_BCS_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/266862627","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김웅빈","dbTitle":"방철수 전투 준비","dbSeq":"LS_CSEv_OG01_GHSt_BattleReady_BCS_Master","row":3},"dbZone":""},{"id":"271353213","build":"alpha","group":"금호역","kind":"컷씬","title":"방철수 나가 떨어진다","ls":"LS_CSEv_OG01_GHSt_Fall_BCS_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/271353213","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김웅빈","dbTitle":"방철수 나가 떨어진다","dbSeq":"LS_CSEv_OG01_GHSt_Fall_BCS_Master","row":4},"dbZone":""},{"id":"285704727","build":"alpha","group":"금호역","kind":"인터렉티브","title":"방철수 응징","ls":"LS_CSIr_OG01_GHSt_Punish_BCS_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285704727","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김웅빈","dbTitle":"방철수 응징","dbSeq":"LS_CSIr_OG01_GHSt_Punish_BCS_Master","row":5},"dbZone":""},{"id":"266567735","build":"alpha","group":"금호역","kind":"컷씬","title":"일행 조우 & 한명오, 천인호 등장","ls":"LS_CSEv_OG02_GHSt_MeetFam_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/266567735","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"일행 조우 & 한명오, 천인호 등장","dbSeq":"LS_CSEv_OG02_GHSt_MeetFam_masterEdit","row":6},"dbZone":""},{"id":"317456402","build":"alpha","group":"금호역","kind":"강화 다이얼로그","title":"김독자가 식량판매 선언씬","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/317456402","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"김독자가 식량판매 선언씬","dbSeq":"LS_CSDN_OG02_GHSt_015_001_Master","row":7},"dbZone":""},{"id":"317390864","build":"alpha","group":"금호역","kind":"강화 다이얼로그","title":"정희원 깨어남, 일행 대상 식량 판매 선언","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/317390864","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"정희원 깨어남, 일행 대상 식량 판매 선언","dbSeq":"LS_CSDN_OG02_GHSt_016_001","row":9},"dbZone":""},{"id":"302776366","build":"alpha","group":"금호역","kind":"컷씬","title":"금호동 시간 전환","ls":"LS_CSEv_OG02_GHDt_AfternoonToNight_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/302776366","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"금호동 시간 전환 (오후 > 밤 / 밤 > 아침)","dbSeq":"LS_CSEv_OG02_GHDt_AfternoonToNight_master\nLS_CSEv_OG02_GHDt_NightToMorning_master","row":8},"dbZone":""},{"id":"317423633","build":"alpha","group":"금호역","kind":"강화 다이얼로그","title":"불량배에 대한 분노 표출","ls":"LS_CSDN_OG03_GHDt_024_001_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/317423633","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"불량배에 대한 분노 표출","dbSeq":"LS_CSDN_OG03_GHDt_024_001_Master","row":10},"dbZone":""},{"id":"320472439","build":"alpha","group":"금호역","kind":"강화 다이얼로그","title":"천인호의 식량배급 제한","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/320472439","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"천인호의 식량배급 제한","dbSeq":"LS_CSDN_OG03_GHDt_021_001","row":11},"dbZone":""},{"id":"285671497","build":"alpha","group":"금호역","kind":"컷씬","title":"정희원 분노~비류의 식량소거","ls":"LS_CSEv_GHSt_BiryuDestroysFood_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285671497/~","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"정의원 분노~비류의 식량소거","dbSeq":"LS_CSEv_OG03_GHDt_025_001","row":12},"dbZone":""},{"id":"353665114","build":"alpha","group":"기찻길~어둠자락","kind":"강화 다이얼로그","title":"시체를 보고 놀라는 한명오","ls":"LS_CSDN_OG04_GYRt_SurpriseHMO_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/353665114","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"시체를 보고 놀라는 한명오","dbSeq":"CSDN_OG04_GYRt_SurpriseHMO","row":13},"dbZone":""},{"id":"285769810","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"이길영 다종 교감 발동","ls":"LS_CSEv_OG04_GYRt_DiverseComm_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285769810","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"이길영 다중 교감 발동","dbSeq":"LS_CSEv_OG04_GYRt_DiverseComm_Master","row":14},"dbZone":""},{"id":"353697793","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"어둠장막 진입하는 김독자","ls":"LS_CSEv_OG04_GYRt_JustFoot_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/353697793","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"어둠장막 진입하는 김독자","dbSeq":"CSEv_OG04_GYRt_JustFoot","row":15},"dbZone":""},{"id":"353665143","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"땅강아쥐 시체발견","ls":"LS_CSEv_OG04_GYRt_GroundRatBodyFind_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/353665143","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"땅강아쥐 시체 발견","dbSeq":"CSEv_OG04_GYRt_GroundRatBodyFind","row":17},"dbZone":""},{"id":"302350559","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"땅강아쥐 무리 등장 (금호-약수)","ls":"LS_CSEv_OG04_GYRt_Encounter","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/302350559/-","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"땅강아지 무리 등장 (금호-약수)","dbSeq":"LS_CSEv_OG04_GYRt_Encounter_MASTER","row":18},"dbZone":""},{"id":"236257298","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"유상아 납치","ls":"LS_CSEv_GYRt_YuSangahKidnap_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/236257298","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"유상아 납치","dbSeq":"LS_CSEv_OG04_GYRt_Kidnap_Master","row":19},"dbZone":""},{"id":"302776410","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"땅강아쥐 어둠자락 진입","ls":"LS_CSEv_OG05_RBr_Arrival02_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/302776410","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"땅강아지 어둠자락 진입 컷씬","dbSeq":"LS_CSEv_OG05_RBr_Arrival02_Master","row":16},"dbZone":""},{"id":"285638748","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"어둠파수꾼에게 가시를 던짐 (인터렉티브 컷신)","ls":"LS_CSIr_RBr_AttackDarkWardenEgg_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285638748","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"어둠파수꾼에게 가시를 던짐 (인터렉티브 컷씬)","dbSeq":"LS_CSIr_RBr_AttackDarkWardenEgg_Master","row":20},"dbZone":""},{"id":"236290078","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"어둠파수꾼이 부활하여 전투 시작","ls":"LS_CSEv_RBr_WardenAttackHanMyeongoh_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/236290078","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김웅빈","dbTitle":"어둠파수꾼이 부활하여 전투 시작","dbSeq":"LS_CSEv_RBr_WardenAttackHanMyeongoh_Master","row":22},"dbZone":""},{"id":"266928129","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"신념의 칼날 최초 생성","ls":"LS_CSEv_RBr_BrokenBoneSword_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/266928129","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"신념의 칼날 최초 생성","dbSeq":"LS_CSEv_RBr_BrokenBoneSword_Master","row":23},"dbZone":""},{"id":"285737040","build":"alpha","group":"기찻길~어둠자락","kind":"컷씬","title":"어둠파수꾼 처치","ls":"LS_CSEv_RBr_DefeatDarkWarden_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285737040","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"어둠파수꾼 처치","dbSeq":"LS_CSEv_RBr_DefeatDarkWarden_Master","row":24},"dbZone":""},{"id":"295305268","build":"alpha","group":"금호동","kind":"컷씬","title":"강화 메뚜귀 마주쳤을 때","ls":"LS_CSEv_SUB01_GHDt_MeetRareMantisHopper_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/295305268","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"보류","lightOk":"O","owner":"김정근","dbTitle":"강화 메뚜기 마주쳤을 때 컷씬","dbSeq":"LS_CSEv_SUB01_GHDt_MeetRareMantisHopper_Master","row":25},"dbZone":""},{"id":"331481092","build":"alpha","group":"금호동","kind":"강화 다이얼로그","title":"이길영이 강화메뚜귀 길들이기","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/331481092","st":{"pre":"폐쇄","post":"폐쇄","light":"폐쇄","fx":"","sound":"폐쇄","lightOk":"O","owner":"김정근","dbTitle":"이길영이 강화메뚜귀 길들이기","dbSeq":"CSDn_SUB01_GHDt_020_001","row":27},"dbZone":""},{"id":"337608705","build":"alpha","group":"금호동","kind":"강화 다이얼로그","title":"강화메뚜귀 전투 후 도주","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/337608705","st":{"pre":"","post":"완료","light":"폐쇄","fx":"폐쇄","sound":"폐쇄","lightOk":"O","owner":"김정근","dbTitle":"강화메뚜귀 전투 후 도주","dbSeq":"CSDn_SUB01_GHDt_020_002","row":28},"dbZone":""},{"id":"295338006","build":"alpha","group":"금호동","kind":"컷씬","title":"테라로커스트 등장","ls":"LS_CSEv_SUB01_GHDt_MeetTera_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/295338006","st":{"pre":"보류","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"테라로커스트 등장 컷씬","dbSeq":"LS_CSEv_SUB01_GHDt_MeetTera_Master","row":29},"dbZone":""},{"id":"295305249","build":"alpha","group":"금호동","kind":"컷씬","title":"김철양 등장","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/295305249","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"김철양 등장 컷씬 필요","dbSeq":"CSEv_SUB02_GHDt_BossAppear","row":30},"dbZone":""},{"id":"351371265","build":"alpha","group":"금호동","kind":"컷씬","title":"김철양 처치","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/351371265","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"금호동_김철양 처치","dbSeq":"CSEv_SUB02_GHDt_BossDefeat","row":36},"dbZone":""},{"id":"285999528","build":"alpha","group":"금호역 복귀","kind":"컷씬","title":"천인호 전투 시작","ls":"LS_CSEv_GHSt_StartGumhoBattle_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285999528","st":null,"dbZone":""},{"id":"301891770","build":"alpha","group":"금호역 복귀","kind":"컷씬","title":"천인호 집단 전투 시작","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/301891770","st":null,"dbZone":""},{"id":"235078367","build":"alpha","group":"금호역 복귀","kind":"컷씬","title":"정희원 각성과 심판의 시간","ls":"LS_CSEv_GHSt_JeongHuiwonAwakens_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/235078367","st":null,"dbZone":""},{"id":"309592066","build":"alpha","group":"금호역 복귀","kind":"인터렉티브 컷씬","title":"정희원무쌍 + QTE","ls":"","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/309592066/QTE","st":null,"dbZone":""},{"id":"285737004","build":"alpha","group":"금호역 복귀","kind":"컷씬","title":"천인호 처치","ls":"LS_CSEv_GHSt_CheonInhoDeath_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/285737004","st":null,"dbZone":""},{"id":"404357173","build":"alpha","group":"금호역 복귀","kind":"컷씬","title":"어둠파수꾼 가시투창 ~ 등장","ls":"LS_CSEv_RBr_DarkWardenResurrection_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/404357173/~","st":{"pre":"완료","post":"완료","light":"완료","fx":"","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"어둠파수꾼 등장","dbSeq":"03-05_DarkWardenResurrection_WardenAttackHanMyeongoh_Master","row":38},"dbZone":""},{"id":"559513782","build":"beta","group":"금호역","kind":"컷씬","title":"금호역 전투 개시","ls":"LS_CSEv_GHSt_StartGumhoBattle_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/559513782/_V13","st":{"pre":"완료","post":"진행 중","light":"대기 중","fx":"대기 중","sound":"보류","lightOk":"X","owner":"김웅빈","dbTitle":"천인호에 의해 금호역 전투 개시","dbSeq":"LS_CSEv_GHSt_StartGumhoBattle_master","row":1},"dbZone":"금호역"},{"id":"559251658","build":"beta","group":"금호역","kind":"컷씬","title":"정희원각성","ls":"LS_CSEv_GHSt_JeongHuiwonAwakens_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/559251658/_V5","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"정희원 각성과 심판의 시간 발동","dbSeq":"LS_CSEv_GHSt_JeongHuiwonAwakens_master","row":2},"dbZone":"금호역"},{"id":"560037903","build":"beta","group":"금호역","kind":"컷씬","title":"정희원 심판의 시간 감정선","ls":"LS_CSEv_GHSt_JeongHuiwonRecall_0010","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/560037903/_V4","st":{"pre":"완료","post":"완료","light":"완료","fx":"폐쇄","sound":"완료","lightOk":"O","owner":"김정근","dbTitle":"정희원 '심판의 시간' 감정선 추가","dbSeq":"LS_CSEv_GHSt_JeongHuiwonRecall_0010\nLS_CSEv_GHSt_JeongHuiwonRecall_0020\nLS_CSEv_GHSt_JeongHuiwonRecall_0030\nLS_CSEv_GHSt_JeongHuiwonRecall_0040","row":10},"dbZone":"금호역"},{"id":"558432528","build":"beta","group":"금호역","kind":"컷씬","title":"천인호 처치","ls":"LS_CSEv_GHSt_CheonInhoDeath_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/558432528/_V6","st":{"pre":"완료","post":"완료","light":"완료","fx":"완료","sound":"완료","lightOk":"O","owner":"이창석","dbTitle":"천인호 처치","dbSeq":"LS_CSEv_GHSt_CheonInhoDeath_master","row":12},"dbZone":"금호역"},{"id":"692715936","build":"beta","group":"환영감옥","kind":"컷씬","title":"환영감옥 이현성 구역 도착","ls":"LS_CS_ILPr_LHSarrival_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692715936/_V1","st":{"pre":"","post":"할 일\n할 일\n할 일","light":"할 일\n할 일\n할 일","fx":"","sound":"","lightOk":"","owner":"김웅빈\n김웅빈\n김웅빈","dbTitle":"환영감옥 - 각 구역별 도착(이현성, 이길영, 정희원)","dbSeq":"","row":17},"dbZone":"환영감옥"},{"id":"692617576","build":"beta","group":"환영감옥","kind":"컷씬","title":"환영감옥 이길영 구역 도착","ls":"LS_CS_ILPr_LGYarrival_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692617576/_V1","st":{"pre":"","post":"할 일\n할 일\n할 일","light":"할 일\n할 일\n할 일","fx":"","sound":"","lightOk":"","owner":"김웅빈\n김웅빈\n김웅빈","dbTitle":"환영감옥 - 각 구역별 도착(이현성, 이길영, 정희원)","dbSeq":"","row":17},"dbZone":"환영감옥"},{"id":"692617545","build":"beta","group":"환영감옥","kind":"컷씬","title":"환영감옥 정희원 구역 도착","ls":"LS_CS_ILPr_JHWarrival_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692617545/_V1","st":null,"dbZone":""},{"id":"694353921","build":"beta","group":"환영감옥","kind":"컷씬","title":"정희원 인카운터","ls":"LS_CS_ILPr_JHWEncounter_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/694353921/_V1","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"검수 요청","lightOk":"","owner":"김웅빈","dbTitle":"환영감옥 - 보스 정희원 인카운터","dbSeq":"","row":18},"dbZone":"환영감옥"},{"id":"692879741","build":"beta","group":"충무로","kind":"컷씬","title":"충무로역 도착","ls":"LS_CS_CMRSt_CMRStarrival_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692879741/_V1","st":{"pre":"","post":"할 일","light":"할 일","fx":"","sound":"할 일","lightOk":"","owner":"김웅빈","dbTitle":"충무로 도착","dbSeq":"","row":13},"dbZone":"충무로"},{"id":"697270311","build":"beta","group":"충무로","kind":"컷씬","title":"김독자 안나크로프트 첫 조우","ls":"LS_CS_CMRSt_FirstAnnaMeet_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/697270311/_V1","st":{"pre":"완료","post":"할 일","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"김웅빈","dbTitle":"충무로 그린존 영석","dbSeq":"LS_CS_CMRSt_FirstAnnaMeet_Master","row":16},"dbZone":"충무로"},{"id":"631373889","build":"beta","group":"충무로","kind":"컷씬","title":"공필두전투 - 이현성 태산부수기(수정본)","ls":"LS_CS_MilitarizedZone_Mountainbreaker","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/631373889/-+_V5","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"김정근","dbTitle":"이현성 태산부수기(공필두 처치)","dbSeq":"LS_CS_CMRSt_Mountainbreaker","row":15},"dbZone":"충무로"},{"id":"692748852","build":"beta","group":"대한극장","kind":"컷씬","title":"대한극장 도착","ls":"LS_CS_DHCine_DHCine_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692748852/_V1","st":null,"dbZone":""},{"id":"664043637","build":"beta","group":"대한극장","kind":"컷씬","title":"명량 오프닝","ls":"LS_CS_SSDMR_WarIntro_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/664043637/_V4","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"이창석","dbTitle":"명량 - 명량 오프닝","dbSeq":"LS_CS_SSDMR_WarIntro_master","row":20},"dbZone":"대한극장"},{"id":"662896871","build":"beta","group":"대한극장","kind":"컷씬","title":"이지혜회상 및 대장선 접현","ls":"LS_CS_SSDMR_FlashbackAndBoarding_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/662896871/_V4","st":{"pre":"완료","post":"검수 요청","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"이창석","dbTitle":"명량 - 이지혜 회상 및 대장선 접현","dbSeq":"LS_CS_SSDMR_FlashbackAndBoarding_master","row":21},"dbZone":"대한극장"},{"id":"663191817","build":"beta","group":"대한극장","kind":"컷씬","title":"구루시마 인카운터","ls":"LS_CS_SSDMR_Boss_master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/663191817/_V1","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"이창석","dbTitle":"명량 - 구루시마 인카운터","dbSeq":"LS_CS_SSDMR_Boss_master","row":22},"dbZone":"대한극장"},{"id":"636518411","build":"beta","group":"대한극장","kind":"컷씬","title":"이지혜 각성","ls":"LS_CS_SSDMR_LeeJiHyeAwakens_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/636518411/_V4","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일\n할 일","lightOk":"","owner":"이창석","dbTitle":"명량 - 이지혜 각성과 엔딩","dbSeq":"LS_CS_SSDMR_LeeJiHyeAwakens_Master","row":23},"dbZone":"대한극장"},{"id":"664961241","build":"beta","group":"대한극장","kind":"컷씬","title":"씨-써펜트 등장","ls":"LS_CS_SSDT_SeaSerpent-Appearance_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/664961241/-+_V1","st":{"pre":"완료","post":"검수 요청","light":"할 일","fx":"대기 중","sound":"검수 요청","lightOk":"","owner":"김웅빈","dbTitle":"타이타닉 - 시써펜터 인카운터","dbSeq":"LS_CS_SSDT_SeaSerpent-Appearance_Master","row":24},"dbZone":"대한극장"},{"id":"693109053","build":"beta","group":"대한극장","kind":"컷씬","title":"티렉스인카운터","ls":"LS_CS_SSDJP_TRexEncounter","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/693109053/_V1","st":{"pre":"완료","post":"완료","light":"할 일","fx":"대기 중","sound":"진행 중","lightOk":"","owner":"김정근","dbTitle":"쥬라기 - 티렉스 인카운터","dbSeq":"","row":25},"dbZone":"대한극장"},{"id":"692748758","build":"beta","group":"대한극장","kind":"컷씬","title":"티렉스처치","ls":"LS_CS_SSDJP_TRexDefeat","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/692748758/_V1","st":{"pre":"완료","post":"검수 요청","light":"할 일","fx":"진행 중","sound":"진행 중","lightOk":"","owner":"김정근","dbTitle":"쥬라기 - 티렉스 처치","dbSeq":"","row":26},"dbZone":"대한극장"},{"id":"706248829","build":"beta","group":"기타","kind":"컷씬","title":"회차공명","ls":"LS_Start-Resonance_CS_Wd_ResonanceEpisode_Master_02","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/706248829/_V1","st":null,"dbZone":""},{"id":"709951585","build":"beta","group":"충무로","kind":"컷씬","title":"공필두 인카운터","ls":"LS_CS_MilitarizedZone_GongPilduEncounter_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/709951585/_V1","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"김정근","dbTitle":"공필두 무장지대 인카운터","dbSeq":"","row":14},"dbZone":"충무로"},{"id":"717520927","build":"beta","group":"환영감옥","kind":"컷씬","title":"환영감옥 입장 컷신","ls":"LS_CS_ILPr_IllusionPrisonEntry_Master","url":"https://offbeatplay.atlassian.net/wiki/spaces/ProjectORV/pages/717520927/_V1","st":{"pre":"완료","post":"진행 중","light":"할 일","fx":"대기 중","sound":"할 일","lightOk":"","owner":"김정근","dbTitle":"환영감옥 - 입장 컷씬","dbSeq":"","row":33},"dbZone":"환영감옥"}],"dbOnly":{"alpha":[{"row":26,"title":"[강화다이얼로그] 강화메뚜귀 분기 선택 전에 나오는","zone":""},{"row":31,"title":"[컷씬] 테라로커스트와 전투 (신규 추가)","zone":""},{"row":32,"title":"[컷씬] 금호동 B_카메라 시퀀스_크러멘티스 등장 전투 1차","zone":""},{"row":33,"title":"[컷씬] 금호동 B_카메라 시퀀스_메뚜귀 전투 1차","zone":""},{"row":34,"title":"[컷씬] 금호동 B_카메라 시퀀스_강화 메뚜귀 조우","zone":""},{"row":35,"title":"[컷씬] 금호동 B_카메라 시퀀스_이길영 능력 사용","zone":""},{"row":39,"title":"[컷씬] 천인호가 사람들을 불러모으고, 정희원이 따라간다.","zone":""}],"beta":[{"row":3,"title":"컷으로 연결","zone":"금호역"},{"row":4,"title":"컷으로 연결","zone":"금호역"},{"row":5,"title":"컷으로 연결","zone":"금호역"},{"row":6,"title":"컷으로 연결","zone":"금호역"},{"row":7,"title":"컷으로 연결","zone":"금호역"},{"row":8,"title":"컷으로 연결","zone":"금호역"},{"row":9,"title":"컷으로 연결","zone":"금호역"},{"row":11,"title":"컷으로 연결","zone":"금호역"},{"row":19,"title":"대한극장 입장","zone":"대한극장"},{"row":27,"title":"시뮬라시옹 처치 / 유성우","zone":"대한극장"},{"row":28,"title":"비형 등장과 대표 선출","zone":"충무로"},{"row":29,"title":"명동역에서의 공격","zone":"충무로"},{"row":30,"title":"동묘앞으로 이동하여 한동훈과 조우","zone":"동묘앞"},{"row":31,"title":"한동훈 최면 해제","zone":"동묘앞"},{"row":32,"title":"이그니르 등장","zone":"안국"},{"row":34,"title":"환영감옥 - 퇴장 컷씬","zone":"환영감옥"}]}}</script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let S, M, B = "alpha", dirty = false, dragId = null;
+const byId = new Map();
+
+// 크롤 결과와 저장된 설정으로 편집 모델을 만든다. 뺀 문서도 다시 켤 수 있게 목록에 남긴다.
+function model(ov) {
+  ov = { exclude: [], group: {}, order: {}, groups: {}, ...ov };
+  const rank = new Map();
+  for (const bg of Object.values(ov.order)) for (const ids of Object.values(bg)) ids.forEach((id, i) => rank.set(id, i));
+  const pos = (c) => (rank.has(c.id) ? rank.get(c.id) : Infinity);
+  const m = { exclude: new Set(ov.exclude), group: {}, groups: {}, lists: {} };
+  for (const b of Object.keys(S.groups)) {
+    const cs = S.cuts.filter((c) => c.build === b);
+    cs.forEach((c) => { m.group[c.id] = ov.group[c.id] || c.group; });
+    const used = new Set(cs.map((c) => m.group[c.id]));
+    m.groups[b] = [...new Set([...(ov.groups[b] || []), ...S.groups[b], ...used])].filter((g) => used.has(g));
+    m.lists[b] = {};
+    for (const g of m.groups[b]) m.lists[b][g] = cs.filter((c) => m.group[c.id] === g).sort((x, y) => pos(x) - pos(y)).map((c) => c.id);
+  }
+  return m;
+}
+
+// 편집 모델을 overrides.json 으로 바꾼다. 크롤 결과와 같은 부분은 적지 않는다.
+function toOverrides() {
+  const ov = { exclude: [...M.exclude], group: {}, order: {}, groups: {} };
+  for (const b of Object.keys(S.groups)) {
+    const cs = S.cuts.filter((c) => c.build === b);
+    cs.forEach((c) => { if (M.group[c.id] !== c.group) ov.group[c.id] = M.group[c.id]; });
+    const live = M.groups[b].filter((g) => M.lists[b][g].length);
+    const used = new Set(live);
+    const dflt = [...new Set([...S.groups[b], ...cs.map((c) => M.group[c.id])])].filter((g) => used.has(g));
+    ov.groups[b] = live.join("\n") === dflt.join("\n") ? [] : live;
+    ov.order[b] = {};
+    for (const g of live) {
+      const d = cs.filter((c) => M.group[c.id] === g).map((c) => c.id);
+      if (M.lists[b][g].join() !== d.join()) ov.order[b][g] = M.lists[b][g];
+    }
+  }
+  return ov;
+}
+
+function touch() { dirty = true; $("#save").disabled = false; status(""); render(); }
+function status(t, err) { $("#status").textContent = t; $("#status").className = err ? "err" : ""; }
+
+function setGroup(id, g) {
+  const b = byId.get(id).build, from = M.group[id];
+  if (from === g) return;
+  M.lists[b][from] = M.lists[b][from].filter((x) => x !== id);
+  if (!M.lists[b][g]) { M.lists[b][g] = []; M.groups[b].push(g); }
+  M.lists[b][g].push(id);
+  M.group[id] = g;
+}
+function move(list, i, d) { const j = i + d; if (j < 0 || j >= list.length) return false; [list[i], list[j]] = [list[j], list[i]]; return true; }
+
+const stCell = (st) => !st ? '<span class="nodb">DB 연결 없음</span>' :
+  [["Pre", st.pre], ["Post", st.post], ["Light", st.light], ["FX", st.fx], ["Sound", st.sound]].map(([k, v]) => {
+    const s = (v || "").split("\n")[0];
+    return `<span class="${!s ? "n" : /완료|done/i.test(s) ? "y" : "p"}">${k} ${esc(s || "-")}</span>`;
+  }).join("");
+
+function row(id) {
+  const c = byId.get(id), g = M.group[id], off = M.exclude.has(id);
+  const q = $("#q").value.trim().toLowerCase();
+  const hide = (q && ![c.title, c.ls, c.id, c.st && c.st.dbTitle].join(" ").toLowerCase().includes(q))
+    || ($("#onlyDiff").checked && !(c.dbZone && c.dbZone !== g));
+  const opts = M.groups[c.build].map((x) => `<option${x === g ? " selected" : ""}>${esc(x)}</option>`).join("") + '<option value="__new">새 구역…</option>';
+  const zone = c.dbZone ? (c.dbZone === g ? `DB 구역 ${esc(c.dbZone)}` : `<span class="diff">DB 구역 ${esc(c.dbZone)}</span> <button class="sm" data-zone="${id}">적용</button>`) : "";
+  return `<tr data-id="${id}" draggable="true" class="${off ? "off" : ""} ${g !== c.group ? "moved" : ""} ${hide ? "hidden" : ""}">
+    <td class="h" title="끌어서 옮기기">⋮⋮</td>
+    <td class="chk"><label><input type="checkbox" data-show="${id}"${off ? "" : " checked"}> 표시</label></td>
+    <td class="mv"><button class="sm" data-up="${id}">↑</button><button class="sm" data-down="${id}">↓</button></td>
+    <td class="t"><b>${esc(c.title)}</b> <span class="sub">${esc(c.kind)}</span><br><span class="sub">${esc(c.ls || "시퀀스명 없음")} · <a href="${esc(c.url)}" target="_blank" rel="noopener">${c.id}</a>${c.st ? ` · DB ${c.st.row}행 ${esc(c.st.dbTitle)}` : ""}</span></td>
+    <td class="st">${stCell(c.st)}</td>
+    <td class="zone">${zone}${g !== c.group ? `<br><span class="sub">크롤 구역 ${esc(c.group)}</span>` : ""}</td>
+    <td class="sel"><select data-group="${id}">${opts}</select></td>
+  </tr>`;
+}
+
+function render() {
+  document.querySelectorAll("[data-b]").forEach((x) => x.classList.toggle("on", x.dataset.b === B));
+  const gs = M.groups[B];
+  let h = gs.map((g, i) => {
+    const ids = M.lists[B][g], shown = ids.filter((id) => !M.exclude.has(id)).length;
+    return `<section class="grp"><div class="gh" data-drop-group="${esc(g)}"><h2>${esc(g)}</h2><span class="cnt">표시 ${shown} / ${ids.length}${shown ? "" : " · 차트에서 이 구역은 보이지 않습니다"}</span>
+      <button class="sm" data-gup="${i}">구역 ↑</button><button class="sm" data-gdown="${i}">구역 ↓</button><button class="sm" data-rename="${esc(g)}">이름 바꾸기</button></div>
+      ${ids.length ? `<table><tbody>${ids.map(row).join("")}</tbody></table>` : '<div class="empty">문서가 없습니다. 저장하면 이 구역은 사라집니다.</div>'}</section>`;
+  }).join("");
+  const only = S.dbOnly[B];
+  if (only.length) h += `<section class="dbonly"><h2>차트 문서와 연결되지 않은 DB 행 ${only.length}개</h2><table><tbody>${only.map((r) => `<tr><td>${r.row}행</td><td>${esc(r.title)}</td><td class="sub">${esc(r.zone)}</td></tr>`).join("")}</tbody></table></section>`;
+  $("#main").innerHTML = h;
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target, d = t.dataset;
+  if (d.b) { B = d.b; render(); return; }
+  if (d.up || d.down) { const id = d.up || d.down, c = byId.get(id), list = M.lists[c.build][M.group[id]]; if (move(list, list.indexOf(id), d.up ? -1 : 1)) touch(); return; }
+  if (d.gup || d.gdown) { if (move(M.groups[B], Number(d.gup ?? d.gdown), d.gup ? -1 : 1)) touch(); return; }
+  if (d.zone) { setGroup(d.zone, byId.get(d.zone).dbZone); touch(); return; }
+  if (d.rename) {
+    const name = (prompt(`"${d.rename}" 구역의 새 이름 (이미 있는 이름이면 합칩니다)`, d.rename) || "").trim();
+    if (!name || name === d.rename) return;
+    const i = M.groups[B].indexOf(d.rename);
+    for (const id of [...M.lists[B][d.rename]]) setGroup(id, name);
+    if (!M.groups[B].includes(name) || M.groups[B].indexOf(name) > i) { M.groups[B] = M.groups[B].filter((g) => g !== name); M.groups[B].splice(i, 0, name); }
+    M.groups[B] = M.groups[B].filter((g) => g !== d.rename); delete M.lists[B][d.rename];
+    touch();
+  }
+});
+document.addEventListener("change", (e) => {
+  const d = e.target.dataset;
+  if (d.show) { e.target.checked ? M.exclude.delete(d.show) : M.exclude.add(d.show); touch(); }
+  if (d.group) {
+    let g = e.target.value;
+    if (g === "__new") g = (prompt("새 구역 이름") || "").trim();
+    if (g) { setGroup(d.group, g); touch(); } else render();
+  }
+});
+// 끌어 놓기: 다른 문서 위에 놓으면 그 앞으로, 구역 머리에 놓으면 그 구역 끝으로 간다.
+document.addEventListener("dragstart", (e) => { const tr = e.target.closest && e.target.closest("tr[data-id]"); if (tr) { dragId = tr.dataset.id; e.dataTransfer.effectAllowed = "move"; } });
+document.addEventListener("dragover", (e) => {
+  if (!dragId) return;
+  const tr = e.target.closest("tr[data-id], [data-drop-group]");
+  if (!tr) return;
+  e.preventDefault();
+  document.querySelectorAll(".drop").forEach((x) => x.classList.remove("drop"));
+  tr.classList.add("drop");
+});
+document.addEventListener("drop", (e) => {
+  const tr = e.target.closest("tr[data-id], [data-drop-group]");
+  const id = dragId; dragId = null;
+  if (!tr || !id) return;
+  e.preventDefault();
+  const b = byId.get(id).build;
+  if (tr.dataset.dropGroup) { setGroup(id, tr.dataset.dropGroup); const l = M.lists[b][tr.dataset.dropGroup]; l.splice(l.indexOf(id), 1); l.push(id); touch(); return; }
+  const at = tr.dataset.id; if (at === id) { render(); return; }
+  setGroup(id, M.group[at]);
+  const l = M.lists[b][M.group[at]]; l.splice(l.indexOf(id), 1); l.splice(l.indexOf(at), 0, id);
+  touch();
+});
+document.addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".drop").forEach((x) => x.classList.remove("drop")); });
+
+$("#q").addEventListener("input", render);
+$("#onlyDiff").addEventListener("change", render);
+$("#applyAll").onclick = () => {
+  const ids = S.cuts.filter((c) => c.build === B && c.dbZone && c.dbZone !== M.group[c.id]).map((c) => c.id);
+  if (!ids.length) { status("DB 구역과 다른 문서가 없습니다."); return; }
+  if (!confirm(`${ids.length}개 문서를 DB 구역으로 옮깁니다.`)) return;
+  ids.forEach((id) => setGroup(id, byId.get(id).dbZone)); touch();
+};
+$("#reset").onclick = () => { M = model(S.overrides); dirty = false; $("#save").disabled = true; status("저장된 상태로 되돌렸습니다."); render(); };
+$("#save").onclick = async () => {
+  const ov = toOverrides();
+  $("#save").disabled = true; status("저장하고 빌드하는 중…");
+  const by = $("#who").value.trim(), pw = $("#pw").value;
+  if (!by || !pw) { status("이름과 편집 비밀번호를 적어 주세요.", true); return; }
+  localStorage.setItem("cutscene-editor-who", by); sessionStorage.setItem("cutscene-editor-pw", pw);
+  $("#save").disabled = true; status("저장하는 중…");
+  const r = await fetch(S.workerUrl + "/overrides", { method: "PUT", headers: { Authorization: "Bearer " + pw, "Content-Type": "application/json" }, body: JSON.stringify({ by, overrides: ov }) })
+    .then((x) => x.json()).catch((er) => ({ ok: false, error: "서버에 닿지 못했습니다. " + er.message }));
+  if (!r.ok) { $("#save").disabled = false; status("저장 실패: " + r.error, true); return; }
+  S.overrides = ov; dirty = false; showSaved(r.updatedAt, r.updatedBy);
+  status("저장했습니다. 차트를 새로고침하면 반영됩니다.");
+};
+window.addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
+
+function showSaved(at, by) {
+  const when = at ? new Date(at).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" }) : "없음";
+  $("#info").textContent = `크롤 ${S.crawledAt} · 문서 ${S.cuts.length}개 · 마지막 저장 ${when}${by ? " " + by : ""}`;
+}
+
+(async () => {
+  S = JSON.parse(document.getElementById("state").textContent);
+  S.cuts.forEach((c) => byId.set(c.id, c));
+  $("#who").value = localStorage.getItem("cutscene-editor-who") || "";
+  $("#pw").value = sessionStorage.getItem("cutscene-editor-pw") || "";
+  const saved = await fetch(S.workerUrl + "/overrides", { cache: "no-store" }).then((x) => x.json()).catch(() => null);
+  if (!saved) { status("서버에서 저장된 설정을 받지 못했습니다. 새로고침해 주세요.", true); $("#main").innerHTML = ""; return; }
+  S.overrides = saved.overrides || {};
+  showSaved(saved.updatedAt, saved.updatedBy);
+  M = model(S.overrides);
+  render();
+})();
+</script>
+</body>
+</html>
